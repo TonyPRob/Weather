@@ -95,6 +95,7 @@ async function showWeather(place) {
   showMap(place);
   $("matches").hidden = true;
   $("weather").hidden = true;
+  $("location").textContent = $("position").textContent = "–";
   $("status").textContent = "Loading…";
 
   const params = new URLSearchParams({
@@ -123,13 +124,16 @@ function render(place, data) {
   const days = data.daily;
 
   $("location").textContent = placeLabel(place);
+  $("position").textContent =
+    `${Math.abs(place.latitude).toFixed(2)}°${place.latitude >= 0 ? "N" : "S"} ` +
+    `${Math.abs(place.longitude).toFixed(2)}°${place.longitude >= 0 ? "E" : "W"}`;
   $("temperature").textContent = `${whole(now.temperature_2m)}°C`;
+  $("feels").textContent = `${whole(now.apparent_temperature)}°C`;
   $("description").textContent = describe(now.weather_code);
-  $("details").textContent =
-    `Feels like ${whole(now.apparent_temperature)}°C · ` +
-    `Wind ${whole(now.wind_speed_10m)} mph · ` +
-    `Rain/snow ${now.precipitation} mm`;
-  $("updated").textContent = `Reading time (local): ${now.time.slice(11)}`;
+  $("wind").textContent = `${whole(now.wind_speed_10m)} mph`;
+  $("chance").textContent = `${whole(days.precipitation_probability_max[0])}%`;
+  $("amount").textContent = `${now.precipitation} mm`;
+  $("updated").textContent = now.time.slice(11);
 
   $("forecast").replaceChildren(...days.time.map((date, i) => {
     const item = document.createElement("li");

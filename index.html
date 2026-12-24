@@ -11,30 +11,42 @@
     <img id="ground" alt="" hidden>
     <img id="clouds" alt="" hidden>
   </div>
+  <div id="marker" aria-hidden="true"></div>
   <main>
-    <h1>Weather</h1>
-
-    <form id="search-form">
-      <label for="place">Town or city</label>
-      <div class="row">
+    <header class="panel">
+      <h1>Weather</h1>
+      <p><span class="tag">Station</span> <span id="location">–</span></p>
+      <p><span class="tag">Position</span> <span id="position">–</span></p>
+      <form id="search-form">
+        <label for="place">Town or city</label>
         <input id="place" type="search" required minlength="2" autocomplete="off" placeholder="e.g. Buxton">
         <button type="submit">Search</button>
-      </div>
-    </form>
+      </form>
+    </header>
 
-    <ul id="matches" hidden></ul>
+    <ul id="matches" class="panel" hidden></ul>
     <p id="status" role="status"></p>
 
     <section id="weather" hidden>
-      <h2 id="location"></h2>
-      <div class="card">
-        <p id="temperature"></p>
+      <div id="left" class="panel">
+        <p class="tag">Temperature</p>
+        <p id="temperature" class="big"></p>
+        <p class="tag">Feels like</p>
+        <p id="feels" class="big"></p>
+      </div>
+      <div id="right" class="panel">
+        <p class="tag">Sky</p>
         <p id="description"></p>
-        <p id="details"></p>
+        <p class="tag">Wind</p>
+        <p id="wind"></p>
+        <p class="tag">Rain chance today</p>
+        <p id="chance"></p>
+        <p class="tag">Rain/snow now</p>
+        <p id="amount"></p>
+        <p class="tag">Reading time (local)</p>
         <p id="updated"></p>
       </div>
-      <h3>Next 7 days</h3>
-      <ul id="forecast"></ul>
+      <ul id="forecast" class="panel" aria-label="Next 7 days"></ul>
     </section>
 
     <footer>

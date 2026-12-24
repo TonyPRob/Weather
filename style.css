@@ -1,41 +1,67 @@
+/* "Mission control" layout */
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 
 body {
   margin: 0;
-  font-family: system-ui, sans-serif;
-  background: #ffe5b4;
-  color: #16263a;
+  min-height: 100vh;
+  font-family: ui-monospace, Consolas, Menlo, monospace;
+  background: #12325a;
+  color: white;
 }
 
-main { max-width: 32rem; margin: 0 auto; padding: 1rem; }
+main { min-height: 100vh; display: flex; flex-direction: column; gap: 1rem; padding: 1rem; }
+h1 { font-size: 1.1rem; margin: 0; text-transform: uppercase; color: #4fd1ff; }
+p { margin: 0; }
+ul { list-style: none; margin: 0; padding: 0; }
 
-label { display: block; margin-bottom: 0.25rem; }
-.row { display: flex; gap: 0.5rem; }
+.panel { background: rgba(5, 12, 25, 0.85); border: 1px solid #4fd1ff; padding: 0.75rem 1rem; }
+.tag, #forecast strong { color: #4fd1ff; text-transform: uppercase; }
 
+header { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.5rem; }
+form { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-left: auto; }
 input, button {
   font: inherit;
-  padding: 0.6rem 0.8rem;
-  border-radius: 0.5rem;
-  border: 1px solid #7d8da3;
+  padding: 0.4rem 0.6rem;
+  border: 1px solid #4fd1ff;
+  background: #050c19;
+  color: white;
 }
-input { flex: 1; min-width: 0; }
-button { background: #1d5fa8; color: white; cursor: pointer; }
+button { cursor: pointer; }
+#matches button { width: 100%; margin: 0.2rem 0; text-align: left; }
 
-ul { list-style: none; padding: 0; }
-#matches button { width: 100%; margin-bottom: 0.4rem; text-align: left; }
-
-.card, #forecast li {
-  background: white;
-  border-radius: 0.75rem;
-  padding: 0.75rem 1rem;
+/* The weather area fills the screen, leaving the map clear in the middle. */
+#weather {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 15rem 1fr 15rem;
+  grid-template-rows: 1fr auto;
+  gap: 1rem;
 }
-.card p { margin: 0.25rem 0; }
-#temperature { font-size: 3rem; font-weight: 700; }
-#updated { font-size: 0.85rem; color: #52637a; }
-#forecast li { margin-bottom: 0.4rem; }
-#forecast span { display: block; font-size: 0.9rem; }
+#left { grid-column: 1; align-self: start; }
+#right { grid-column: 3; align-self: start; }
+#right p:not(.tag) { margin-bottom: 0.75rem; }
+.big { font-size: 3rem; margin-bottom: 0.75rem; }
 
-footer { margin-top: 1.5rem; font-size: 0.85rem; }
+#forecast { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(7, 1fr); gap: 0.75rem; }
+#forecast strong, #forecast span { display: block; font-size: 0.85rem; }
+#forecast span { margin-top: 0.4rem; }
+
+/* Marks the chosen place, which is always the centre of the map. */
+#marker {
+  position: fixed; top: 50%; left: 50%; width: 14px; height: 14px; margin: -7px;
+  border-radius: 50%; background: #ff5a4f; border: 2px solid white; z-index: -1;
+}
+
+footer { margin-top: auto; font-size: 0.75rem; }
+
+/* Narrow windows: stack everything in one column. */
+@media (max-width: 56rem) {
+  form { margin-left: 0; }
+  #weather { grid-template-columns: 1fr; grid-template-rows: none; }
+  #left, #right, #forecast { grid-column: 1; }
+  #forecast { grid-template-columns: 1fr; }
+}
 
 /* Satellite background. Peach (above) shows if the pictures cannot load. */
 #sky { position: fixed; inset: 0; z-index: -1; isolation: isolate; }
@@ -43,6 +69,5 @@ footer { margin-top: 1.5rem; font-size: 0.85rem; }
 /* "screen" lets bright cloud show while dark areas stay see-through. */
 #clouds { mix-blend-mode: screen; filter: brightness(0.8) contrast(1.6); }
 
-/* Keep text readable over the pictures */
-h1, label, h2, h3, #status, footer { color: white; text-shadow: 0 0 4px black, 0 0 8px black; }
+footer, #status { text-shadow: 0 0 4px black, 0 0 8px black; }
 footer a { color: inherit; }
