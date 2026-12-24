@@ -25,6 +25,20 @@ function describe(code) {
   return WEATHER_CODES[code] ?? "Unknown conditions";
 }
 
+// Chooses the background picture from the weather code and day or night.
+function setScene(code, isDay) {
+  let scene = "clear";
+  if (code >= 95) scene = "storm";
+  else if ((code >= 71 && code <= 77) || code === 85 || code === 86) scene = "snow";
+  else if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82)) scene = "rain";
+  else if (code === 45 || code === 48) scene = "fog";
+  else if (code === 3) scene = "cloudy";
+  else if (code === 2) scene = "partly";
+
+  const dark = !isDay || scene === "rain" || scene === "storm";
+  document.body.className = [scene, isDay ? "day" : "night", dark ? "dark" : ""].join(" ").trim();
+}
+
 // Shows a dash if the service has no value.
 function whole(value) {
   return value === null || value === undefined ? "–" : Math.round(value);
@@ -46,12 +60,13 @@ async function showWeather(place) {
   const request = ++latestRequest;
   $("matches").hidden = true;
   $("weather").hidden = true;
+  document.body.className = "";
   $("status").textContent = "Loading…";
 
   const params = new URLSearchParams({
     latitude: place.latitude,
     longitude: place.longitude,
-    current: "temperature_2m,apparent_temperature,precipitation,weather_code,wind_speed_10m",
+    current: "temperature_2m,apparent_temperature,precipitation,weather_code,wind_speed_10m,is_day",
     daily: "weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_speed_10m_max",
     wind_speed_unit: "mph",
     timezone: "auto"
@@ -73,6 +88,7 @@ function render(place, data) {
   const now = data.current;
   const days = data.daily;
 
+  setScene(now.weather_code, now.is_day === 1);
   $("location").textContent = placeLabel(place);
   $("temperature").textContent = `${whole(now.temperature_2m)}°C`;
   $("description").textContent = describe(now.weather_code);
@@ -105,6 +121,7 @@ async function search(name) {
   const request = ++latestRequest;
   $("matches").hidden = true;
   $("weather").hidden = true;
+  document.body.className = "";
   $("status").textContent = "Searching…";
 
   const params = new URLSearchParams({ name, count: 5, language: "en" });

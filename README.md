@@ -4,6 +4,7 @@ A simple browser weather app, built while learning to use Claude.
 
 - Opens on Chesterfield; search for any town or city.
 - Current conditions and a 7-day forecast, with rain and wind.
+- The background changes to match the live weather, day or night.
 - No installation or API key needed.
 
 ## Files
