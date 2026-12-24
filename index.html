@@ -7,6 +7,10 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <div id="sky" aria-hidden="true">
+    <img id="ground" alt="" hidden>
+    <img id="clouds" alt="" hidden>
+  </div>
   <main>
     <h1>Weather</h1>
 
@@ -36,6 +40,8 @@
     <footer>
       <a href="https://open-meteo.com/">Weather data by Open-Meteo.com</a>
       (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>)
+      <p>Ground imagery: NASA GIBS. Clouds: contains modified EUMETSAT Meteosat data <span id="year"></span>.</p>
+      <p id="cloud-status" role="status"></p>
     </footer>
   </main>
   <script src="app.js"></script>

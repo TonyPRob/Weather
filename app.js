@@ -25,19 +25,53 @@ function describe(code) {
   return WEATHER_CODES[code] ?? "Unknown conditions";
 }
 
-// Chooses the background picture from the weather code and day or night.
-function setScene(code, isDay) {
-  let scene = "clear";
-  if (code >= 95) scene = "storm";
-  else if ((code >= 71 && code <= 77) || code === 85 || code === 86) scene = "snow";
-  else if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82)) scene = "rain";
-  else if (code === 45 || code === 48) scene = "fog";
-  else if (code === 3) scene = "cloudy";
-  else if (code === 2) scene = "partly";
+// Satellite background: a still NASA picture of the ground with the latest
+// EUMETSAT infrared cloud picture laid over it.
+const GROUND_URL = "https://gibs.earthdata.nasa.gov/wms/epsg3857/best/wms.cgi";
+const CLOUD_URL = "https://view.eumetsat.int/geoserver/ows";
+let mapCentre = DEFAULT_PLACE;
 
-  const dark = !isDay || scene === "rain" || scene === "storm";
-  document.body.className = [scene, isDay ? "day" : "night", dark ? "dark" : ""].join(" ").trim();
+// The box of map to request, in the "Web Mercator" units both services accept.
+function mapBox(place, aspect) {
+  const radius = 6378137;
+  const x = radius * place.longitude * Math.PI / 180;
+  const y = radius * Math.log(Math.tan(Math.PI / 4 + place.latitude * Math.PI / 360));
+  const halfHeight = 700000;
+  const halfWidth = halfHeight * aspect;
+  return [x - halfWidth, y - halfHeight, x + halfWidth, y + halfHeight].join(",");
 }
+
+function mapUrl(base, layer, place) {
+  const aspect = window.innerWidth / window.innerHeight;
+  const params = new URLSearchParams({
+    service: "WMS", version: "1.3.0", request: "GetMap", layers: layer, styles: "",
+    crs: "EPSG:3857", bbox: mapBox(place, aspect), format: "image/jpeg",
+    width: Math.round(aspect >= 1 ? 1200 : 1200 * aspect),
+    height: Math.round(aspect >= 1 ? 1200 / aspect : 1200)
+  });
+  return `${base}?${params}`;
+}
+
+function showMap(place) {
+  mapCentre = place;
+  const ground = $("ground");
+  const clouds = $("clouds");
+  ground.hidden = clouds.hidden = true;
+  $("cloud-status").textContent = "";
+  ground.src = mapUrl(GROUND_URL, "BlueMarble_ShadedRelief_Bathymetry", place);
+  // The extra "t" value makes the browser fetch a fresh cloud picture every 10 minutes.
+  clouds.src = `${mapUrl(CLOUD_URL, "mtg_fd:ir105_hrfi", place)}&t=${Math.floor(Date.now() / 600000)}`;
+}
+
+for (const id of ["ground", "clouds"]) {
+  $(id).addEventListener("load", () => { $(id).hidden = false; });
+  $(id).addEventListener("error", () => {
+    $(id).hidden = true;
+    $("cloud-status").textContent = "Part of the satellite background could not be loaded.";
+  });
+}
+setInterval(() => showMap(mapCentre), 600000);
+$("year").textContent = new Date().getFullYear();
 
 // Shows a dash if the service has no value.
 function whole(value) {
@@ -58,15 +92,15 @@ function placeLabel(place) {
 
 async function showWeather(place) {
   const request = ++latestRequest;
+  showMap(place);
   $("matches").hidden = true;
   $("weather").hidden = true;
-  document.body.className = "";
   $("status").textContent = "Loading…";
 
   const params = new URLSearchParams({
     latitude: place.latitude,
     longitude: place.longitude,
-    current: "temperature_2m,apparent_temperature,precipitation,weather_code,wind_speed_10m,is_day",
+    current: "temperature_2m,apparent_temperature,precipitation,weather_code,wind_speed_10m",
     daily: "weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_speed_10m_max",
     wind_speed_unit: "mph",
     timezone: "auto"
@@ -88,7 +122,6 @@ function render(place, data) {
   const now = data.current;
   const days = data.daily;
 
-  setScene(now.weather_code, now.is_day === 1);
   $("location").textContent = placeLabel(place);
   $("temperature").textContent = `${whole(now.temperature_2m)}°C`;
   $("description").textContent = describe(now.weather_code);
@@ -121,7 +154,6 @@ async function search(name) {
   const request = ++latestRequest;
   $("matches").hidden = true;
   $("weather").hidden = true;
-  document.body.className = "";
   $("status").textContent = "Searching…";
 
   const params = new URLSearchParams({ name, count: 5, language: "en" });
@@ -161,4 +193,15 @@ $("search-form").addEventListener("submit", (event) => {
   if (name.length >= 2) search(name);
 });
 
+// Show Chesterfield straight away, then switch to your location if you allow it
+// and have not searched for somewhere else in the meantime.
 showWeather(DEFAULT_PLACE);
+navigator.geolocation?.getCurrentPosition(({ coords }) => {
+  if (latestRequest !== 1) return;
+  // Rounded to about 1 km, so your exact position is not sent anywhere.
+  showWeather({
+    name: "Your location",
+    latitude: Number(coords.latitude.toFixed(2)),
+    longitude: Number(coords.longitude.toFixed(2))
+  });
+}, (error) => console.info("Location not available:", error.message), { timeout: 10000 });
