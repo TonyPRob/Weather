@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Weather</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <h1>Weather</h1>
+
+    <form id="search-form">
+      <label for="place">Town or city</label>
+      <div class="row">
+        <input id="place" type="search" required minlength="2" autocomplete="off" placeholder="e.g. Buxton">
+        <button type="submit">Search</button>
+      </div>
+    </form>
+
+    <ul id="matches" hidden></ul>
+    <p id="status" role="status"></p>
+
+    <section id="weather" hidden>
+      <h2 id="location"></h2>
+      <div class="card">
+        <p id="temperature"></p>
+        <p id="description"></p>
+        <p id="details"></p>
+        <p id="updated"></p>
+      </div>
+      <h3>Next 7 days</h3>
+      <ul id="forecast"></ul>
+    </section>
+
+    <footer>
+      <a href="https://open-meteo.com/">Weather data by Open-Meteo.com</a>
+      (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>)
+    </footer>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>

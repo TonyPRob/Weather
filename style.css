@@ -1,0 +1,38 @@
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+  background: #eef4fb;
+  color: #16263a;
+}
+
+main { max-width: 32rem; margin: 0 auto; padding: 1rem; }
+
+label { display: block; margin-bottom: 0.25rem; }
+.row { display: flex; gap: 0.5rem; }
+
+input, button {
+  font: inherit;
+  padding: 0.6rem 0.8rem;
+  border-radius: 0.5rem;
+  border: 1px solid #7d8da3;
+}
+input { flex: 1; min-width: 0; }
+button { background: #1d5fa8; color: white; cursor: pointer; }
+
+ul { list-style: none; padding: 0; }
+#matches button { width: 100%; margin-bottom: 0.4rem; text-align: left; }
+
+.card, #forecast li {
+  background: white;
+  border-radius: 0.75rem;
+  padding: 0.75rem 1rem;
+}
+.card p { margin: 0.25rem 0; }
+#temperature { font-size: 3rem; font-weight: 700; }
+#updated { font-size: 0.85rem; color: #52637a; }
+#forecast li { margin-bottom: 0.4rem; }
+#forecast span { display: block; font-size: 0.9rem; }
+
+footer { margin-top: 1.5rem; font-size: 0.85rem; }
